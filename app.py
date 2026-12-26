@@ -328,8 +328,8 @@ def receiver():
             quantum_key,
             decrypt_attempts
         FROM messages
-        WHERE id=?
-        """, (message_id,))
+        WHERE id=? AND receiver=?
+        """, (message_id, receiver_name))
 
         row = cursor.fetchone()
 
@@ -357,12 +357,13 @@ def receiver():
                 SET
                     status=?,
                     decrypt_attempts=?
-                WHERE id=?
+                WHERE id=? AND receiver=?
                 """,
                 (
                     "Delivered",
                     attempts,
-                    message_id
+                    message_id,
+                    receiver_name
                 ))
 
                 conn.commit()
@@ -415,10 +416,10 @@ def decrypt(id):
 
     """
     SELECT * FROM messages
-    WHERE id=?
+    WHERE id=? AND receiver=?
     """,
 
-    (id,)
+    (id, session["username"])
 
     ).fetchone()
 
@@ -428,14 +429,6 @@ def decrypt(id):
 
     if msg is None:
         return "Message not found", 404
-
-    decrypted=decrypt_message(
-
-        msg["encrypted_message"],
-
-        msg["quantum_key"]
-
-    )
 
     decrypted=decrypt_message(
 
