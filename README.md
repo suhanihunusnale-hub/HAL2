@@ -1,47 +1,74 @@
 # ⚛️ QSC Defence System
-### Quantum-Inspired Secure Communication System
+## Quantum-Inspired Secure Communication — Flask Demonstration
 
-A Flask-based secure messaging demonstration that simulates the **BB84 Quantum Key Distribution (QKD) protocol** to generate encryption keys and uses AES-based encryption for secure message exchange.
+A Flask web application that demonstrates role-based messaging, a software simulation of the BB84 quantum key distribution concept, Fernet-based message encryption, SQLite storage, audit logging, and a simulated threat-monitoring page.
 
-The system demonstrates quantum-inspired cryptographic concepts through a role-based communication platform with threat monitoring and audit logging.
+> **Important:** This is an educational prototype. It does not implement real quantum communication and must not be used for real, military, classified, or sensitive information.
 
----
+## Features
 
-## 🚀 Key Features
+- **Role-based login:** Administrator, Commander, Field Officer, and Security Analyst demo roles.
+- **Message workflow:** Send messages to another registered demo user and view received messages in an inbox.
+- **BB84-inspired key generation:** Simulates random bit and basis selection in software.
+- **Message encryption:** Derives a Fernet key from the simulated key using SHA-256.
+- **SQLite database:** Stores users, messages, threat entries, and audit logs.
+- **Audit log:** Records selected login and messaging actions.
+- **Threat-monitoring demo:** Displays randomly generated example threat events; it is not a real intrusion-detection system.
 
-- **BB84 Protocol Simulation:** Simulates quantum key distribution for encryption key generation.
-- **AES Encryption:** Encrypts and decrypts messages using generated keys.
-- **Role-Based Authentication:** Supports four user roles.
-- **Secure Messaging:** Sender and receiver communication through a secure inbox.
-- **Threat Monitoring:** Includes a threat detection monitoring interface.
-- **Audit Logging:** Maintains activity records for monitoring system operations.
+## Technology Stack
 
----
-
-## 👥 User Roles
-
-| Role | Access |
-|---|---|
-| Administrator | Administrative functions |
-| Commander | Commander-level access |
-| Field Officer | Field communication |
-| Security Analyst | Security monitoring |
-
----
-
-## 🛠️ Technology Stack
-
-| Component | Technology |
+| Area | Technology |
 |---|---|
 | Backend | Python, Flask |
 | Database | SQLite |
-| Cryptography | AES |
-| Key Distribution | BB84 Simulation |
-| Frontend | HTML, CSS, JavaScript |
+| Encryption | Python Cryptography (Fernet) |
+| Key-generation demonstration | BB84-inspired software simulation |
+| Frontend | HTML, CSS, JavaScript, Jinja templates |
 
----
+## How the Application Is Organized
 
-## ⚙️ Installation and Setup
+```text
+HAL2/
+├── app.py                 # Flask routes, sessions, database setup
+├── bb84.py                # BB84-inspired key-generation simulation
+├── encryption.py          # Fernet encryption/decryption helpers
+├── threat_detection.py    # Simulated threat-event generator
+├── audit.py               # Audit-log database helper
+├── add_column.py          # Adds decrypt_attempts to an existing messages table
+├── requirements.txt       # Python dependencies
+├── templates/             # HTML pages rendered by Flask
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── sender.html
+│   ├── receiver.html
+│   ├── decrypt.html
+│   ├── threats.html
+│   └── logs.html
+└── static/
+    ├── style.css
+    └── script.js
+```
+
+## Application Flow
+
+```mermaid
+flowchart TD
+    A[User in browser] --> B[Flask application]
+    B --> C[Login and role session]
+    C --> D[Send message]
+    D --> E[BB84-inspired key simulation]
+    E --> F[Derive Fernet key]
+    F --> G[Encrypt message]
+    G --> H[(SQLite database)]
+    H --> I[Recipient inbox]
+    I --> J[Decrypt message]
+    B --> K[Audit log]
+    B --> L[Simulated threat monitor]
+    K --> H
+    L --> H
+```
+
+## Run Locally
 
 ### 1. Clone the repository
 
@@ -50,85 +77,73 @@ git clone https://github.com/suhanihunusnale-hub/HAL2.git
 cd HAL2
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
+**Windows**
 ```bash
 python -m venv venv
-```
-
-### 3. Activate the environment
-
-Windows:
-
-```powershell
 venv\Scripts\activate
 ```
 
-Linux/macOS:
-
+**Linux / macOS**
 ```bash
+python3 -m venv venv
 source venv/bin/activate
 ```
 
-### 4. Install dependencies
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Run the application
+### 4. Initialize the database
+
+Run the application once so that its database tables are created:
 
 ```bash
 python app.py
-```
+``
 
-### 6. Open in browser
+Stop the server with `Ctrl+C`, then run the database-column migration:
 
-```text
-http://127.0.0.1:5000
-```
+```bash
+python add_column.py
+``
 
----
+### 5. Start the application
 
-## 🏗️ System Workflow
+```bash
+python app.py
+``
 
-1. User logs into the application.
-2. The system identifies the user's role.
-3. BB84 simulation generates a shared encryption key.
-4. AES-based encryption is used for message protection.
-5. The receiver accesses the message through the inbox.
-6. Threat monitoring and audit logging support security observation.
+Open **http://127.0.0.1:5000** in your browser.
 
----
+The application creates demonstration accounts in the database during initialization. The current source code contains demo credentials; replace them before sharing a live deployment and never reuse real passwords.
 
-## 🔐 Security Considerations
+## Security Notes and Limitations
 
-This is an educational demonstration, not a production-ready defence communication system.
+This project is for learning and demonstration only.
 
-- BB84 is simulated in software; no physical quantum hardware is used.
-- Demo authentication uses plaintext passwords in the current implementation.
-- Production deployment requires secure password hashing, protected key management, secure sessions and additional security testing.
-- Do not use real military, classified or sensitive information.
+- BB84 is simulated with ordinary Python randomness; no quantum hardware or quantum channel is involved.
+- The generated simulated key is used as input to a conventional Fernet encryption key derivation process.
+- Demo passwords are currently stored and checked as plaintext.
+- The Flask secret key is hard-coded in the source.
+- The current application runs with Flask debug mode enabled.
+- The threat-monitoring module generates sample events randomly; it does not inspect real network traffic or detect actual attacks.
+- The current database design stores message and key-related data for demonstration, so it should not be treated as secure production storage.
 
----
+A production system would require, at minimum, password hashing, environment-based secret management, secure session configuration, authorization checks on every message operation, robust key management, database migrations, and independent security review.
 
-## 🎯 Project Objective
+## Learning Objectives
 
-The objective is to demonstrate how concepts from quantum key distribution can be combined with conventional encryption to explore secure communication architectures.
+- Understand the high-level idea of BB84 basis matching.
+- Explore how a simulated key can be used with conventional symmetric encryption.
+- Practice Flask routing, sessions, HTML templates, and SQLite operations.
+- Understand basic audit logging and the difference between a simulated alert and real threat detection.
 
-The project provides an educational environment for understanding BB84 simulation, AES-based encryption, authentication and security monitoring.
+## Developer
 
----
-
-## 👩‍💻 Developer
-
-**Suhani Hunusnale**
-
-B.Tech Computer Science and Engineering  
-Specialization: Data Science
-
-GitHub: https://github.com/suhanihunusnale-hub
-
----
-
-⭐ If you find this project interesting, consider giving the repository a star.
+**Suhani Hunusnale**  
+B.Tech, Computer Science and Engineering — Data Science  
+[GitHub Profile](https://github.com/suhanihunusnale-hub)
